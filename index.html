@@ -1,0 +1,384 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans, sans-serif); }
+.wrap { padding: 1.5rem 1rem; }
+.section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 8px; }
+.dim-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.dim-header { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); width: 130px; flex-shrink: 0; display: flex; align-items: center; padding-top: 4px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.tag { font-size: 12px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid; cursor: pointer; transition: all 0.15s; white-space: nowrap; user-select: none; }
+.tag:hover { filter: brightness(0.95); }
+.tag.selected { font-weight: 500; }
+
+.tag-lifecycle   { background: #E6F1FB; border-color: #85B7EB; color: #0C447C; }
+.tag-access      { background: #E1F5EE; border-color: #5DCAA5; color: #085041; }
+.tag-entity      { background: #EEEDFE; border-color: #AFA9EC; color: #3C3489; }
+.tag-enterprise  { background: #FAEEDA; border-color: #EF9F27; color: #633806; }
+.tag-product     { background: #FAECE7; border-color: #F0997B; color: #712B13; }
+.tag-geo         { background: #F1EFE8; border-color: #B4B2A9; color: #444441; }
+.tag-auth        { background: #EAF3DE; border-color: #97C459; color: #27500A; }
+.tag-activity    { background: #FBEAF0; border-color: #ED93B1; color: #72243E; }
+
+.tag-lifecycle.selected   { background: #185FA5; border-color: #185FA5; color: #fff; }
+.tag-access.selected      { background: #0F6E56; border-color: #0F6E56; color: #fff; }
+.tag-entity.selected      { background: #534AB7; border-color: #534AB7; color: #fff; }
+.tag-enterprise.selected  { background: #BA7517; border-color: #BA7517; color: #fff; }
+.tag-product.selected     { background: #993C1D; border-color: #993C1D; color: #fff; }
+.tag-geo.selected         { background: #5F5E5A; border-color: #5F5E5A; color: #fff; }
+.tag-auth.selected        { background: #3B6D11; border-color: #3B6D11; color: #fff; }
+.tag-activity.selected    { background: #993556; border-color: #993556; color: #fff; }
+
+.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 16px 0; }
+
+.result-box { background: var(--color-background-secondary); border-radius: 10px; border: 0.5px solid var(--color-border-secondary); padding: 14px 16px; margin-top: 12px; min-height: 60px; }
+.result-title { font-size: 12px; color: var(--color-text-tertiary); margin-bottom: 6px; }
+.segment-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg-pill { font-size: 12px; padding: 3px 9px; border-radius: 20px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); color: var(--color-text-primary); }
+.seg-pill.warning { background: #FAEEDA; border-color: #EF9F27; color: #633806; }
+.seg-pill.info    { background: #E6F1FB; border-color: #85B7EB; color: #0C447C; }
+
+.lifecycle-bar { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+.lc-step { flex: 1; min-width: 90px; padding: 8px 6px; border-radius: 8px; border: 0.5px solid; text-align: center; cursor: pointer; transition: all 0.15s; }
+.lc-step .lc-num  { font-size: 10px; color: var(--color-text-tertiary); margin-bottom: 2px; }
+.lc-step .lc-name { font-size: 11px; font-weight: 500; }
+.lc-step .lc-team { font-size: 10px; margin-top: 3px; opacity: 0.75; }
+.lc-step.owner-lifecycle  { background: #E6F1FB; border-color: #85B7EB; color: #0C447C; }
+.lc-step.owner-lifecycle:hover, .lc-step.owner-lifecycle.active  { background: #185FA5; color: #fff; border-color: #185FA5; }
+.lc-step.owner-ecom       { background: #EEEDFE; border-color: #AFA9EC; color: #3C3489; }
+.lc-step.owner-ecom:hover, .lc-step.owner-ecom.active { background: #534AB7; color: #fff; border-color: #534AB7; }
+.lc-step.owner-product    { background: #FAECE7; border-color: #F0997B; color: #712B13; }
+.lc-step.owner-product:hover, .lc-step.owner-product.active { background: #993C1D; color: #fff; border-color: #993C1D; }
+.lc-step.owner-all        { background: #EAF3DE; border-color: #97C459; color: #27500A; }
+.lc-step.owner-all:hover, .lc-step.owner-all.active { background: #3B6D11; color: #fff; border-color: #3B6D11; }
+
+.lc-detail { background: var(--color-background-secondary); border-radius: 8px; border: 0.5px solid var(--color-border-tertiary); padding: 12px 14px; margin-top: 4px; font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; }
+.lc-detail strong { color: var(--color-text-primary); font-weight: 500; }
+
+.legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary); }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; border: 0.5px solid; }
+
+.tab-row { display: flex; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 16px; }
+.tab { padding: 8px 14px; font-size: 13px; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -0.5px; transition: all 0.15s; }
+.tab.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); font-weight: 500; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 8px; font-style: italic; }
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only">Mapa segmentacji użytkowników Trans.eu — wymiary, cykl życia i filtry</h2>
+
+  <div class="tab-row">
+    <div class="tab active" onclick="switchTab('dims')">Wymiary segmentacji</div>
+    <div class="tab" onclick="switchTab('lifecycle')">Cykl życia klienta</div>
+    <div class="tab" onclick="switchTab('builder')">Konfiguracja segmentu</div>
+  </div>
+
+  <!-- TAB 1: WYMIARY -->
+  <div class="panel active" id="tab-dims">
+    <p class="section-label">Kliknij wymiar, by zobaczyć opis</p>
+
+    <div class="dim-row">
+      <div class="dim-header">Perspektywa podmiotu</div>
+      <div class="tags">
+        <span class="tag tag-entity" onclick="showDesc(this,'entity-user')">User (user_id)</span>
+        <span class="tag tag-entity" onclick="showDesc(this,'entity-company')">Company (company_id)</span>
+        <span class="tag tag-entity" onclick="showDesc(this,'entity-dm')">Decision maker</span>
+      </div>
+    </div>
+
+    <div class="dim-row">
+      <div class="dim-header">Cykl życia</div>
+      <div class="tags">
+        <span class="tag tag-lifecycle" onclick="showDesc(this,'lc-nonsub')">Non sub</span>
+        <span class="tag tag-lifecycle" onclick="showDesc(this,'lc-trial')">Trial</span>
+        <span class="tag tag-lifecycle" onclick="showDesc(this,'lc-potrial')">Po-trial</span>
+        <span class="tag tag-lifecycle" onclick="showDesc(this,'lc-active')">Aktywny klient</span>
+        <span class="tag tag-lifecycle" onclick="showDesc(this,'lc-exabo')">Ex-abo</span>
+      </div>
+    </div>
+
+    <div class="dim-row">
+      <div class="dim-header">Poziom dostępu</div>
+      <div class="tags">
+        <span class="tag tag-access" onclick="showDesc(this,'acc-demo')">Demo</span>
+        <span class="tag tag-access" onclick="showDesc(this,'acc-trial')">Trial (pełny dostęp)</span>
+        <span class="tag tag-access" onclick="showDesc(this,'acc-paid')">Subskrypcja płatna</span>
+        <span class="tag tag-access" onclick="showDesc(this,'acc-none')">Brak dostępu</span>
+      </div>
+    </div>
+
+    <div class="dim-row">
+      <div class="dim-header">Autoryzacja</div>
+      <div class="tags">
+        <span class="tag tag-auth" onclick="showDesc(this,'auth-auth')">Autoryzowany</span>
+        <span class="tag tag-auth" onclick="showDesc(this,'auth-unauth')">Nieautoryzowany</span>
+        <span class="tag tag-auth" onclick="showDesc(this,'auth-cond')">Conditionally auth.</span>
+        <span class="tag tag-auth" onclick="showDesc(this,'auth-basic')">basicVerification</span>
+        <span class="tag tag-auth" onclick="showDesc(this,'auth-ext')">extendedVerification</span>
+        <span class="tag tag-auth" onclick="showDesc(this,'auth-id')">identityVerification</span>
+      </div>
+    </div>
+
+    <div class="dim-row">
+      <div class="dim-header">Typ umowy</div>
+      <div class="tags">
+        <span class="tag tag-enterprise" onclick="showDesc(this,'ent-ent')">Enterprise</span>
+        <span class="tag tag-enterprise" onclick="showDesc(this,'ent-ecom')">eCommerce</span>
+      </div>
+    </div>
+
+    <div class="dim-row">
+      <div class="dim-header">Linia produktu</div>
+      <div class="tags">
+        <span class="tag tag-product" onclick="showDesc(this,'prod-tff')">TFF</span>
+        <span class="tag tag-product" onclick="showDesc(this,'prod-tfc')">TFC</span>
+        <span class="tag tag-product" onclick="showDesc(this,'prod-tfs')">TFS</span>
+      </div>
+    </div>
+
+    <div class="dim-row">
+      <div class="dim-header">Aktywność</div>
+      <div class="tags">
+        <span class="tag tag-activity" onclick="showDesc(this,'act-active')">Aktywny (loguje się)</span>
+        <span class="tag tag-activity" onclick="showDesc(this,'act-inactive')">Nieaktywny (&gt;30–90 dni)</span>
+        <span class="tag tag-activity" onclick="showDesc(this,'act-explorer')">Explorer (&lt;30 dni)</span>
+        <span class="tag tag-activity" onclick="showDesc(this,'act-onboard')">W onboardingu</span>
+      </div>
+    </div>
+
+    <div class="dim-row">
+      <div class="dim-header">Pozostałe</div>
+      <div class="tags">
+        <span class="tag tag-geo" onclick="showDesc(this,'geo-kraj')">Kraj</span>
+        <span class="tag tag-geo" onclick="showDesc(this,'geo-regdate')">Data rejestracji firmy</span>
+        <span class="tag tag-geo" onclick="showDesc(this,'geo-size')">Wielkość firmy (TFC)</span>
+        <span class="tag tag-geo" onclick="showDesc(this,'geo-stock')">Giełda publiczna (flag)</span>
+        <span class="tag tag-geo" onclick="showDesc(this,'geo-blocked')">Nie zablokowany</span>
+      </div>
+    </div>
+
+    <div class="result-box" id="desc-box" style="display:none">
+      <div class="result-title" id="desc-label"></div>
+      <div id="desc-text" style="font-size:13px; color:var(--color-text-primary); line-height:1.6;"></div>
+      <div id="desc-teams" style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: LIFECYCLE -->
+  <div class="panel" id="tab-lifecycle">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#E6F1FB;border-color:#85B7EB;"></div> Lifecycle comm.</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#EEEDFE;border-color:#AFA9EC;"></div> Ecommerce / CX</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FAECE7;border-color:#F0997B;"></div> Product Marketing</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#EAF3DE;border-color:#97C459;"></div> Wszystkie zespoły</div>
+    </div>
+
+    <div class="lifecycle-bar">
+      <div class="lc-step owner-lifecycle" onclick="showLc(this,'lc1')">
+        <div class="lc-num">1</div>
+        <div class="lc-name">Rejestracja</div>
+        <div class="lc-team">Lifecycle</div>
+      </div>
+      <div class="lc-step owner-lifecycle" onclick="showLc(this,'lc2')">
+        <div class="lc-num">2</div>
+        <div class="lc-name">Pierwsze logowanie</div>
+        <div class="lc-team">Lifecycle</div>
+      </div>
+      <div class="lc-step owner-lifecycle" onclick="showLc(this,'lc3')">
+        <div class="lc-num">3</div>
+        <div class="lc-name">Autoryzacja / weryfikacja</div>
+        <div class="lc-team">Lifecycle</div>
+      </div>
+      <div class="lc-step owner-ecom" onclick="showLc(this,'lc4')">
+        <div class="lc-num">4</div>
+        <div class="lc-name">Zakup / Trial</div>
+        <div class="lc-team">Ecom / CX</div>
+      </div>
+      <div class="lc-step owner-all" onclick="showLc(this,'lc5')">
+        <div class="lc-num">5</div>
+        <div class="lc-name">Onboarding & aktywacja</div>
+        <div class="lc-team">Lifecycle + Product</div>
+      </div>
+      <div class="lc-step owner-product" onclick="showLc(this,'lc6')">
+        <div class="lc-num">6</div>
+        <div class="lc-name">Adoption / Ongoing</div>
+        <div class="lc-team">Product Marketing</div>
+      </div>
+      <div class="lc-step owner-ecom" onclick="showLc(this,'lc7')">
+        <div class="lc-num">7</div>
+        <div class="lc-name">Ex-abo / Churned</div>
+        <div class="lc-team">Ecom</div>
+      </div>
+    </div>
+
+    <div class="lc-detail" id="lc-detail">
+      Kliknij etap, aby zobaczyć szczegóły — kto komunikuje, jakie segmenty i jakie wykluczenia.
+    </div>
+  </div>
+
+  <!-- TAB 3: BUILDER -->
+  <div class="panel" id="tab-builder">
+    <p class="section-label" style="margin-bottom:12px">Wybierz kryteria segmentu → patrz co to wyklucza / z czym się przecina</p>
+
+    <div class="dim-row" style="align-items:center">
+      <div class="dim-header" style="font-size:12px;">Typ umowy</div>
+      <div class="tags">
+        <span class="tag tag-enterprise" id="b-ent" onclick="toggleB(this,'ent')">Enterprise</span>
+        <span class="tag tag-enterprise" id="b-ecom" onclick="toggleB(this,'ecom')">eCommerce</span>
+      </div>
+    </div>
+    <div class="dim-row" style="align-items:center">
+      <div class="dim-header" style="font-size:12px;">Cykl życia</div>
+      <div class="tags">
+        <span class="tag tag-lifecycle" id="b-nonsub" onclick="toggleB(this,'nonsub')">Non sub</span>
+        <span class="tag tag-lifecycle" id="b-trial" onclick="toggleB(this,'trial')">Trial</span>
+        <span class="tag tag-lifecycle" id="b-active" onclick="toggleB(this,'active')">Aktywny klient</span>
+        <span class="tag tag-lifecycle" id="b-exabo" onclick="toggleB(this,'exabo')">Ex-abo</span>
+      </div>
+    </div>
+    <div class="dim-row" style="align-items:center">
+      <div class="dim-header" style="font-size:12px;">Autoryzacja</div>
+      <div class="tags">
+        <span class="tag tag-auth" id="b-auth" onclick="toggleB(this,'auth')">Autoryzowany</span>
+        <span class="tag tag-auth" id="b-unauth" onclick="toggleB(this,'unauth')">Nieautoryzowany</span>
+      </div>
+    </div>
+    <div class="dim-row" style="align-items:center">
+      <div class="dim-header" style="font-size:12px;">Aktywność</div>
+      <div class="tags">
+        <span class="tag tag-activity" id="b-explorer" onclick="toggleB(this,'explorer')">Explorer (&lt;30 dni)</span>
+        <span class="tag tag-activity" id="b-inactive" onclick="toggleB(this,'inactive')">Nieaktywny</span>
+        <span class="tag tag-activity" id="b-onboard" onclick="toggleB(this,'onboard')">W onboardingu</span>
+      </div>
+    </div>
+    <div class="dim-row" style="align-items:center">
+      <div class="dim-header" style="font-size:12px;">Perspektywa</div>
+      <div class="tags">
+        <span class="tag tag-entity" id="b-user" onclick="toggleB(this,'user')">User</span>
+        <span class="tag tag-entity" id="b-company" onclick="toggleB(this,'company')">Company</span>
+      </div>
+    </div>
+
+    <div class="result-box" style="margin-top:14px;">
+      <div class="result-title">Wynikowe wykluczenia i uwagi</div>
+      <div id="builder-result" style="font-size:13px; color:var(--color-text-primary); line-height:1.7;">
+        Nie wybrano kryteriów. Wybierz powyżej, aby zobaczyć zalecenia.
+      </div>
+    </div>
+    <p class="hint">Bazuje na regułach wynikających ze spotkania i dokumentu segmentacji.</p>
+  </div>
+</div>
+
+<script>
+const descs = {
+  'entity-user': ['User (user_id)', 'Pojedyncza osoba — jedno konto, jeden user_id na platformie. Np. spedytor z firmy A, który przejdzie do firmy B, staje się nowym userem. Używany do mierzenia zasięgu komunikacji in-product (ile osób zobaczyło komunikat).', ['Lifecycle comm.', 'Product Marketing']],
+  'entity-company': ['Company (company_id)', 'Firma jako całość — niezależnie od liczby użytkowników. Używana do mierzenia skuteczności per firma (ile firm dotarliśmy). Zawiera użytkownika uprawnionego (source of truth dla CX).', ['Ecommerce', 'Product Marketing', 'CX']],
+  'entity-dm': ['Decision maker', 'Osoba podejmująca decyzje zakupowe. Nie zawsze jest na platformie. Hipoteza: identyfikowana przez najwyższe uprawnienia lub rolę. Każda firma ma jednego użytkownika uprawnionego.', ['Ecommerce', 'CX']],
+  'lc-nonsub': ['Non sub', 'Użytkownik zarejestrowany, zweryfikowany, nigdy nie dokonał zakupu giełdy. Nie jest już w ścieżce po rejestracji. Może mieć dostęp demo. To "nie klient" w sensie produktowym.', ['Lifecycle comm.', 'Ecommerce']],
+  'lc-trial': ['Trial', 'Użytkownik z pełnym dostępem przez ograniczony czas (7 dni). Ma wszystkie funkcje jak płacący. Kluczowy moment na aha-moment. Traktowany przez Lifecycle niemal jak aktywny klient.', ['Lifecycle comm.', 'Product Marketing']],
+  'lc-potrial': ['Po-trial', 'Użytkownik po zakończeniu trialu bez zakupu. Wraca na poziom demo. Ważny moment reaktywacyjny.', ['Lifecycle comm.', 'Ecommerce']],
+  'lc-active': ['Aktywny klient', 'Firma/użytkownik z aktywną umową na giełdę publiczną. Pełny dostęp. Główna grupa dla Product Marketing i Ecommerce.', ['Ecommerce', 'Product Marketing', 'Lifecycle']],
+  'lc-exabo': ['Ex-abo', 'Były klient — nie ma aktywnej umowy na giełdę, ale może mieć dostęp do innych funkcjonalności. "Nie klient" w sensie giełdowym.', ['Ecommerce', 'CX']],
+  'acc-demo': ['Demo', 'Dostęp przed autoryzacją lub po zakończeniu trialu/subskrypcji. Ograniczony zakres funkcji.', ['Lifecycle comm.']],
+  'acc-trial': ['Trial (pełny dostęp)', 'Tymczasowy pełny dostęp. Użytkownik ma te same funkcje co płacący. Trwa 7 dni (nowe flow).', ['Lifecycle comm.', 'Product Marketing']],
+  'acc-paid': ['Subskrypcja płatna', 'Pełny dostęp z aktywną umową na giełdę publiczną.', ['Ecommerce', 'Product Marketing']],
+  'acc-none': ['Brak dostępu', 'Zablokowany (autoblokada lub ręczna). Pomijany we wszystkich kampaniach (autoblokada zostaje).', ['—']],
+  'auth-auth': ['Autoryzowany', 'Firma zweryfikowana, może korzystać z platformy. Klucze: authorizationDate wypełniona, status autoryzacji pozytywny.', ['Lifecycle comm.', 'Ecommerce']],
+  'auth-unauth': ['Nieautoryzowany', 'Firma zarejestrowana, ale jeszcze niezweryfikowana. Lifecycle prowadzi ich przez proces. Wyklucza się z wielu kampanii ecom.', ['Lifecycle comm.']],
+  'auth-cond': ['Conditionally authorized', 'Warunkowe zatwierdzenie — specjalny stan między nieautoryzowanym a pełnym dostępem.', ['Lifecycle comm.']],
+  'auth-basic': ['basicVerification', 'Podstawowy poziom weryfikacji (no sub). Używany w segmentach Lifecycle dla non-sub.', ['Lifecycle comm.']],
+  'auth-ext': ['extendedVerification', 'Rozszerzony poziom weryfikacji. Wyższy stopień zaufania niż basic.', ['Lifecycle comm.']],
+  'auth-id': ['identityVerification / preIdentity', 'Weryfikacja tożsamości — najwyższy poziom. preIdentityVerification = w trakcie procesu.', ['Lifecycle comm.', 'CX']],
+  'ent-ent': ['Enterprise', 'Klient z umową Enterprise. Definiowany przez client_type = enterprise lub stage w CX (HubSpot). Definicja "płynna" — w toku ustalania od ponad roku. Używany głównie jako WYKLUCZENIE z kampanii ecom.', ['Ecommerce (wykluczenie)', 'Product Marketing (wykluczenie)']],
+  'ent-ecom': ['eCommerce', 'Klient z jakąkolwiek inną umową niż Enterprise (client_type ≠ enterprise). Główna grupa kampanii Ecommerce i Product Marketing.', ['Ecommerce', 'Product Marketing']],
+  'prod-tff': ['TFF (Trans for Forwarders)', 'Linia produktowa dla spedytorów. Segment produktowy — do targetowania i wykluczeń.', ['Product Marketing', 'Ecommerce']],
+  'prod-tfc': ['TFC (Trans for Carriers)', 'Linia produktowa dla przewoźników. Wymaga dodatkowo kryterium wielkości firmy (small/medium/large).', ['Product Marketing', 'Ecommerce']],
+  'prod-tfs': ['TFS (Trans for Shippers)', 'Linia produktowa dla zleceniodawców. Ewentualnie w segmentach.', ['Product Marketing']],
+  'geo-kraj': ['Kraj', 'Kraj rejestracji lub operacji firmy. Używany przez wszystkie zespoły.', ['Ecommerce', 'Product Marketing', 'Lifecycle']],
+  'geo-regdate': ['Data rejestracji firmy', 'company_registration_date. Używana głównie dla non-sub — np. "zarejestrowana mniej niż 30 dni temu" (Explorer).', ['Lifecycle comm.', 'Ecommerce']],
+  'geo-size': ['Wielkość firmy', 'small / medium / large. Używane wyłącznie dla linii TFC.', ['Product Marketing']],
+  'geo-stock': ['Dostęp do giełdy publicznej', 'Flaga aktywnej umowy na giełdę. Oś podziału klient/nie-klient. active/nieaktywna.', ['Wszystkie zespoły']],
+  'geo-blocked': ['Nie zablokowany', 'Standardowe wykluczenie — zablokowanych użytkowników nie ma w żadnej kampanii (autoblokada zostaje wyłączona z targetowania).', ['Ecommerce', 'Product Marketing']],
+  'act-active': ['Aktywny (loguje się)', 'Użytkownik, który logował się w ciągu ostatnich N miesięcy. Wymagany dla komunikatów o nowościach / małych zmianach.', ['Product Marketing', 'Lifecycle']],
+  'act-inactive': ['Nieaktywny (&gt;30–90 dni)', 'Nie logował się przez dłuższy czas. Część komunikatów go wyklucza — nie odczuje różnicy. Potencjalny target reaktywacji.', ['Ecommerce', 'Lifecycle']],
+  'act-explorer': ['Explorer (&lt;30 dni)', 'Nowy użytkownik / firma zarejestrowana mniej niż 30 dni temu. Objęty buforem — nie dostaje komunikatów o nowościach, bo cała platforma jest dla niego nowa.', ['Lifecycle comm.']],
+  'act-onboard': ['W onboardingu (Nexus / Partners)', 'is_in_onboarding_process — Nexus, Infogestweb-Golia360 lub określony PayerID. Wyklucza się z części kampanii ecom.', ['Lifecycle comm.', 'Ecommerce (wykluczenie)']],
+};
+
+const lcDetails = {
+  lc1: '<strong>Rejestracja</strong> — właściciel: Lifecycle comm.<br>Segment: new_registrations (unauthorised). Lifecycle uczestniczy w pracach nad formularzem. Wyklucz Enterprise jeśli inna ścieżka. Poczekaj na weryfikację zanim wejdą do ścieżki ecom.',
+  lc2: '<strong>Pierwsze logowanie (web/mobile)</strong> — właściciel: Lifecycle comm.<br>Event: first_login. Właśnie tu zaczyna się komunikacja in-product. Segment: new_registrations, authorised lub unauthorised. Explorer buffer aktywny (&lt;30 dni).',
+  lc3: '<strong>Autoryzacja / weryfikacja firmy</strong> — właściciel: Lifecycle comm.<br>Eventy: basicVerification → extendedVerification → identityVerification → preIdentityVerification. Segment: manual verification (ręczna) lub auto (wskakuje od razu na trial). Wyklucz z kampanii ecom do czasu autoryzacji.',
+  lc4: '<strong>Zakup / start trialu</strong> — właściciel: Ecom / CX.<br>Trial = pełny dostęp przez 7 dni (nowe flow). Lifecycle wyłącza sekwencję, ecom przejmuje. Planowana sekwencja mailowa na czas trialu (CLM Q3/Q4). Wyklucz: Enterprise, zablokowanych, w onboardingu.',
+  lc5: '<strong>Onboarding & aktywacja</strong> — właściciel: wspólnie Lifecycle + Product Marketing.<br>Segment: active customers (po autoryzacji i zakupie), nowi użytkownicy w firmie (Explorer). Wykluczenia: nie wysyłamy nowości, dopóki Explorer nie minie 30 dni. Kanał: in-product (Appcues) + mail.',
+  lc6: '<strong>Adoption / Ongoing usage</strong> — właściciel: Product Marketing.<br>New product GTMs, zmiany platformy, nowe funkcje. Segment: aktywni klienci, logujesz się w ciągu N miesięcy. Wykluczenia: Explorer, nieaktywni (&gt;30–90 dni) przy małych newsfeedach, zablokowanych, Enterprise (jeśli osobna ścieżka).',
+  lc7: '<strong>Ex-abo / Churned</strong> — właściciel: Ecom / CX.<br>Segment: ex-abo (aktywna umowa = nieaktywna, może mieć inne dostępy). Może mieć współpracowników (w odróżnieniu od non-sub). Osobna ścieżka komunikacyjna. Renewal perspective: po 4 miesiącach CX wraca do kontaktu.',
+};
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const ids = ['dims','lifecycle','builder'];
+    t.classList.toggle('active', ids[i] === name);
+  });
+  document.querySelectorAll('.panel').forEach((p,i) => {
+    const ids = ['tab-dims','tab-lifecycle','tab-builder'];
+    p.classList.toggle('active', ids[i] === 'tab-'+name);
+  });
+}
+
+function showDesc(el, key) {
+  document.querySelectorAll('.tag').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  const [title, text, teams] = descs[key] || ['','',''];
+  document.getElementById('desc-label').textContent = title;
+  document.getElementById('desc-text').innerHTML = text;
+  const td = document.getElementById('desc-teams');
+  td.innerHTML = (teams||[]).map(t => `<span class="seg-pill ${t.includes('wykluczenie')?'warning':'info'}">${t}</span>`).join('');
+  document.getElementById('desc-box').style.display = 'block';
+}
+
+let activeStep = null;
+function showLc(el, key) {
+  if (activeStep) activeStep.classList.remove('active');
+  el.classList.add('active');
+  activeStep = el;
+  document.getElementById('lc-detail').innerHTML = lcDetails[key] || '';
+}
+
+const bSelected = new Set();
+function toggleB(el, key) {
+  if (bSelected.has(key)) { bSelected.delete(key); el.classList.remove('selected'); }
+  else { bSelected.add(key); el.classList.add('selected'); }
+  updateBuilder();
+}
+
+function updateBuilder() {
+  const s = bSelected;
+  let notes = [];
+
+  if (s.has('ent')) notes.push('⚠️ Enterprise — zazwyczaj używany jako wykluczenie w kampaniach ecom. Upewnij się, że to celowy segment.');
+  if (s.has('ecom') && s.has('ent')) notes.push('✗ Enterprise i eCommerce jednocześnie jest sprzeczne — klient jest albo enterprise, albo ecom.');
+  if (s.has('nonsub') && s.has('active')) notes.push('✗ Non sub i Aktywny klient to wzajemne wykluczenia — non sub nie ma zakupu.');
+  if (s.has('exabo') && s.has('active')) notes.push('✗ Ex-abo i Aktywny klient wykluczają się nawzajem.');
+  if (s.has('trial') && s.has('nonsub')) notes.push('⚠️ Trial to stan tymczasowy, nie to samo co non sub (non sub nigdy nie kupił). Sprawdź intencję.');
+  if (s.has('unauth') && s.has('active')) notes.push('⚠️ Aktywny klient powinien być autoryzowany — kombinacja nieautoryzowany + aktywny jest bardzo rzadka.');
+  if (s.has('onboard')) notes.push('ℹ️ W onboardingu — wyklucz z kampanii ecom growth. To segment Lifecycle.');
+  if (s.has('explorer')) notes.push('ℹ️ Explorer (&lt;30 dni) — nie wysyłaj komunikatów o nowościach. Obejmij buforem onboardingowym.');
+  if (s.has('inactive') && s.has('active')) notes.push('⚠️ Nieaktywny + Aktywny klient: upewnij się, że "aktywny" oznacza tu posiadanie umowy, nie logowanie.');
+  if (s.has('user') && s.has('nonsub')) notes.push('ℹ️ Non sub ma zazwyczaj tylko jednego użytkownika uprawnionego — perspektywa user ≈ company.');
+  if (s.has('company') && s.has('exabo')) notes.push('ℹ️ Ex-abo — perspektywa company (firma może mieć wielu użytkowników). Zdecyduj, czy targetujesz uprawnionego czy wszystkich.');
+  if (s.size > 0 && !s.has('ent')) notes.push('✓ Wyklucz zablokowanych (autoblokada) — standardowe dla wszystkich kampanii.');
+  if (s.has('ecom') && s.size > 1) notes.push('✓ Wyklucz Enterprise jeśli kampania ecom.');
+
+  if (notes.length === 0) {
+    document.getElementById('builder-result').textContent = 'Nie wybrano kryteriów. Wybierz powyżej, aby zobaczyć zalecenia.';
+  } else {
+    document.getElementById('builder-result').innerHTML = notes.map(n => `<div style="margin-bottom:5px">${n}</div>`).join('');
+  }
+}
+</script>
